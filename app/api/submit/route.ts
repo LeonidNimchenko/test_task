@@ -1,11 +1,11 @@
 // app/api/submit/route.ts
 import { NextResponse } from "next/server";
 
-const AIBBS_URL = "https://ai.bbs.lc/v1/chat/completions";
+const GEMINI_OPENAI_URL =
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
-// Если этот ID не сработает — проверьте в панели AI BBS, какие модели
-// доступны в вашей группе «免费», и подставьте точное имя
-const MODEL = "deepseek-v4-pro";//deepseek/deepseek-v4.1-flash-1017-free
+// Модель из бесплатного тарифа. Можно заменить на "gemini-3.5-flash" или другую.
+const MODEL = "gemini-3.8-flash";
 
 export async function POST(request: Request) {
   try {
@@ -16,19 +16,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Пустой текст" }, { status: 400 });
     }
 
-    const apiKey = process.env.AIBBS_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: "AIBBS_API_KEY не настроен в переменных окружения" },
+        { error: "GEMINI_API_KEY не настроен в переменных окружения" },
         { status: 500 }
       );
     }
 
-    const upstream = await fetch(AIBBS_URL, {
+    const upstream = await fetch(GEMINI_OPENAI_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${apiKey}`, // Gemini использует Bearer-токен
       },
       body: JSON.stringify({
         model: MODEL,
@@ -45,38 +45,27 @@ export async function POST(request: Request) {
       }),
     });
 
-    // Логируем всё, что пришло от AI BBS — это видно в логах Vercel
     const rawText = await upstream.text();
-    console.log("AI BBS status:", upstream.status);
-    console.log("AI BBS raw response:", rawText.slice(0, 1000));
+    console.log("Gemini status:", upstream.status);
+    console.log("Gemini raw response:", rawText.slice(0, 1000));
 
     if (!upstream.ok) {
       return NextResponse.json(
         {
-          error: `AI BBS вернул ${upstream.status}`,
+          error: `Gemini API вернул ${upstream.status}`,
           details: rawText.slice(0, 500),
         },
         { status: 502 }
       );
     }
 
-    let data: any;
-    try {
-      data = JSON.parse(rawText);
-    } catch {
-      return NextResponse.json(
-        { error: "AI BBS вернул не-JSON", details: rawText.slice(0, 500) },
-        { status: 502 }
-      );
-    }
-
+    const data = JSON.parse(rawText);
     const message = data?.choices?.[0]?.message?.content;
 
-    // Ключевая проверка: если AI ничего не вернул — отдаём 502, а не 200 с undefined
     if (typeof message !== "string" || !message.trim()) {
       return NextResponse.json(
         {
-          error: "AI BBS не вернул текст",
+          error: "Gemini не вернул текст",
           details: JSON.stringify(data).slice(0, 500),
         },
         { status: 502 }
