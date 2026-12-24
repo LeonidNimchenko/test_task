@@ -58,13 +58,19 @@ export default function HomePage() {
         body: JSON.stringify({ text: trimmed }),
       });
 
-      const data = await res.json();
+			type SubmitResponse = {
+				result?: AnalysisResult;
+				error?: string;
+				details?: string;
+			};
 
-      if (!res.ok || !data.result) {
-        throw new Error(data.error || data.details || "Ошибка обработки");
-      }
+			const data = (await res.json()) as SubmitResponse;
 
-      setResult(data.result);
+			if (!res.ok || !data.result) {
+				throw new Error(data.error || data.details || "Ошибка обработки");
+			}
+
+			setResult(data.result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Неизвестная ошибка");
     } finally {

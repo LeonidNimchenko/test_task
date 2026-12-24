@@ -113,13 +113,14 @@ export async function POST(request: Request) {
     }
 
     // Очищаем возможные ```json ... ``` обёртки и парсим JSON
-    let structured: any;
+    // Парсим ответ Gemini как unknown — без any
+    let parsed: unknown;
     try {
       const cleaned = message
         .replace(/^```(?:json)?\s*/i, "")
         .replace(/\s*```$/i, "")
         .trim();
-      structured = JSON.parse(cleaned);
+      parsed = JSON.parse(cleaned);
     } catch {
       return NextResponse.json(
         {
@@ -130,22 +131,25 @@ export async function POST(request: Request) {
       );
     }
 
-    const tasks: TaskItem[] = Array.isArray(structured.tasks)
-      ? structured.tasks
-          .map((item: any) => ({
-            task: typeof item?.task === "string" ? item.task.trim() : "",
-            deadline:
-              typeof item?.deadline === "string" ? item.deadline.trim() : "",
-            responsible:
-              typeof item?.responsible === "string"
-                ? item.responsible.trim()
-                : "",
-          }))
-          .filter((item) => item.task.length > 0)
-      : [];
+    const obj = (parsed ?? {}) as Record<string, unknown>;
+    const rawTasks: unknown[] = Array.isArray(obj.tasks) ? obj.tasks : [];
+
+    const tasks: TaskItem[] = rawTasks
+      .map((item: unknown): TaskItem => {
+        const t = (item ?? {}) as Record<string, unknown>;
+        return {
+          task: typeof t.task === "string" ? t.task.trim() : "",
+          deadline:
+            typeof t.deadline === "string" ? t.deadline.trim() : "",
+          responsible:
+            typeof t.responsible === "string" ? t.responsible.trim() : "",
+        };
+      })
+      .filter((item: TaskItem) => item.task.length > 0);
 
     const result: AnalysisResult = {
-      summary: typeof structured.summary === "string" ? structured.summary.trim() : "",
+      summary:
+        typeof obj.summary === "string" ? obj.summary.trim() : "",
       tasks,
     };
 
