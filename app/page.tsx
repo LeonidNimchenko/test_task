@@ -28,11 +28,14 @@ export default function HomePage() {
       });
 
       if (!res.ok) {
-        throw new Error(`Ошибка сервера: ${res.status}`);
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Ошибка сервера: ${res.status}`);
       }
 
       const data: { message: string; receivedAt: string } = await res.json();
-      setResult(`${data.message} (обработано: ${new Date(data.receivedAt).toLocaleTimeString("ru-RU")})`);
+      setResult(
+        `${data.message} (обработано: ${new Date(data.receivedAt).toLocaleTimeString("ru-RU")})`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Неизвестная ошибка");
     } finally {
@@ -43,15 +46,15 @@ export default function HomePage() {
   return (
     <main>
       <div className="card">
-        <h1>📝 Поле ввода + кнопка</h1>
+        <h1>📝 Создание резюме из текста разговора</h1>
         <form className="form" onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Введите что-нибудь..."
+          <textarea
+            placeholder="Введите текст разговора"
             value={text}
             onChange={(e) => setText(e.target.value)}
             disabled={loading}
-            maxLength={200}
+            rows={6}
+            maxLength={4000}
           />
           <button type="submit" disabled={loading}>
             {loading ? "Отправка..." : "Отправить"}
