@@ -5,7 +5,7 @@ const AIBBS_URL = "https://ai.bbs.lc/v1/chat/completions";
 
 // Если этот ID не сработает — проверьте в панели AI BBS, какие модели
 // доступны в вашей группе «免费», и подставьте точное имя
-const MODEL = "deepseek-flash";//deepseek/deepseek-v4.1-flash-1017-free
+const MODEL = "deepseek-v4-pro";//deepseek/deepseek-v4.1-flash-1017-free
 
 export async function POST(request: Request) {
   try {
