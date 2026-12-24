@@ -18,13 +18,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Пустой текст" }, { status: 400 });
     }
 
-    // Используем generateText и метод .chatModel() для выбора модели
-    const { text: aiResponse } = await generateText({
-      model: aibbs.chatModel("deepseek/deepseek-v4.1-flash-1017-free"),
-      system: "Нужно создать кракое резюме текста. Выделить список задач. Если указаны ответственные за выполение задач и роки выполнения задач то отдельно это отметить. Отвечай на русском языке.",
-      prompt: text,
-      maxTokens: 1000,
-    });
+		const response = await fetch("https://ai.bbs.lc/v1/chat/completions", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${process.env.AIBBS_API_KEY}`,
+			},
+			body: JSON.stringify({
+				model: "deepseek/deepseek-v4.1-flash-1017-free",
+				messages: [
+					{ role: "system", content: "Нужно создать кракое резюме текста. Выделить список задач. Если указаны ответственные за выполение задач и роки выполнения задач то отдельно это отметить. Отвечай на русском языке." },
+					{ role: "user", content: text },
+				],
+				max_tokens: 1000,
+			}),
+		});
+
+		const data = await response.json();
+		const aiResponse = data.choices?.[0]?.message?.content;
 
     return NextResponse.json({
       message: aiResponse,
