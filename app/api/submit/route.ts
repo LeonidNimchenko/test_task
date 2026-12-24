@@ -24,8 +24,9 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error("Gateway route error:", err);
+		let err_text = "Ошибка при обращении к AI Gateway" + err.message;
     return NextResponse.json(
-      { error: "Ошибка при обращении к AI Gateway" },
+      { error: err_text },
       { status: 502 }
     );
   }
