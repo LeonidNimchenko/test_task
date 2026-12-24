@@ -1,4 +1,39 @@
 import { NextResponse } from "next/server";
+import { generateText } from "ai";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const text = typeof body?.text === "string" ? body.text.trim() : "";
+
+    if (!text) {
+      return NextResponse.json({ error: "Пустой текст" }, { status: 400 });
+    }
+
+    // Используем AI SDK и строку модели для AI Gateway
+    const { text: aiResponse } = await generateText({
+      model: "stealth/glyph-cluster",//"deepseek/deepseek-v4-flash", // или другая доступная модель DeepSeek
+      system: "Нужно создать кракое резюме текста. Выделить список задач. Если указаны ответственные за выполение задач и роки выполнения задач то отдельно это отметить. Отвечай на русском языке.",
+      prompt: text,
+      maxOutputTokens: 1000,
+    });
+
+    return NextResponse.json({
+      message: aiResponse,
+      receivedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error("Gateway route error:", err);
+    return NextResponse.json(
+      { error: "Ошибка при обращении к AI Gateway" },
+      { status: 502 }
+    );
+  }
+}
+
+/*
+
+// app/api/submit/route.ts
 
 const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
 const MODEL = "deepseek-chat"; // можно заменить на "deepseek-reasoner" для R1
@@ -79,4 +114,4 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-}
+}*/
