@@ -104,3 +104,38 @@ textarea:disabled {
   background: #f5f5f5;
   cursor: not-allowed;
 }
+
+.blocks {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.block {
+  background: #f0f7ff;
+  border-left: 4px solid #0070f3;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.block h2 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  color: #0059c1;
+}
+
+.block p {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.block ul {
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.block li {
+  margin-bottom: 0.25rem;
+}
