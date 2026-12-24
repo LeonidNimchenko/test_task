@@ -139,3 +139,36 @@ textarea:disabled {
 .block li {
   margin-bottom: 0.25rem;
 }
+
+.field-error {
+  margin-top: -0.25rem;
+  font-size: 0.875rem;
+  color: #a8071a;
+}
+
+textarea[aria-invalid="true"] {
+  border-color: #ff4d4f;
+  box-shadow: 0 0 0 3px rgba(255, 77, 79, 0.15);
+}
+
+.task-list {
+  padding-left: 1.25rem;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.task-list li {
+  margin-bottom: 0.35rem;
+}
+
+.task-name {
+  font-weight: 600;
+}
+
+.task-deadline {
+  color: #0059c1;
+}
+
+.task-responsible {
+  color: #666;
+}
