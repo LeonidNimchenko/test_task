@@ -12,7 +12,7 @@ export async function POST(request: Request) {
 
     // Используем AI SDK и строку модели для AI Gateway
     const { text: aiResponse } = await generateText({
-      model: "recursive/flint-v1.1",//"deepseek/deepseek-v4-flash", // или другая доступная модель DeepSeek
+      model: "deepseek/deepseek-v4.1-flash-1017",//"deepseek/deepseek-v4-flash", // или другая доступная модель DeepSeek
       system: "Нужно создать кракое резюме текста. Выделить список задач. Если указаны ответственные за выполение задач и роки выполнения задач то отдельно это отметить. Отвечай на русском языке.",
       prompt: text,
       maxOutputTokens: 1000,
