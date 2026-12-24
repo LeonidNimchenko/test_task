@@ -5,7 +5,7 @@ const GEMINI_OPENAI_URL =
   "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
 // Модель из бесплатного тарифа. Можно заменить на "gemini-3.5-flash" или другую.
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-3.1-flash-lite";//gemini-3.8-flash
 
 export async function POST(request: Request) {
   try {
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
           {
             role: "system",
             content:
-              "Нужно создать кракое резюме текста. Выделить список задач. Если указаны ответственные за выполение задач и роки выполнения задач то отдельно это отметить. Отвечай на русском языке.",
+              "Нужно создать краткое резюме текста. Выделить список задач. Если указаны ответственные за выполение задач и сроки выполнения задач то отдельно это отметить. Отвечай на русском языке.",
           },
           { role: "user", content: text },
         ],
