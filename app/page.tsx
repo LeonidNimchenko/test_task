@@ -32,10 +32,13 @@ export default function HomePage() {
         throw new Error(errData.error || `Ошибка сервера: ${res.status}`);
       }
 
-      const data: { message: string; receivedAt: string } = await res.json();
-      setResult(
-        `${data.message} (обработано: ${new Date(data.receivedAt).toLocaleTimeString("ru-RU")})`
-      );
+		const data = await res.json();
+
+		if (!res.ok || !data.message) {
+			throw new Error(data.error || data.details || "AI не вернул ответ");
+		}
+
+		setResult(data.message); // без приписки "(обработано: ...)"
     } catch (err) {
       setError(err instanceof Error ? err.message : "Неизвестная ошибка");
     } finally {
@@ -47,22 +50,23 @@ export default function HomePage() {
     <main>
       <div className="card">
         <h1>📝 Создание резюме из текста разговора</h1>
-        <form className="form" onSubmit={handleSubmit}>
-          <textarea
-            placeholder="Введите текст разговора"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            disabled={loading}
-            rows={6}
-            maxLength={4000}
-          />
-          <button type="submit" disabled={loading}>
-            {loading ? "Отправка..." : "Отправить"}
-          </button>
-        </form>
+					<form className="form" onSubmit={handleSubmit}>
+						<textarea
+							placeholder="Введите текст для обработки..."
+							value={text}
+							onChange={(e) => setText(e.target.value)}
+							disabled={loading}
+							rows={6}
+							maxLength={4000}
+						/>
+						<button type="submit" disabled={loading}>
+							{loading ? "AI думает..." : "Отправить"}
+						</button>
+					</form>
 
-        {result && <div className="result">{result}</div>}
-        {error && <div className="result error">⚠️ {error}</div>}
+					{/* Ответ AI — в абзаце под кнопкой */}
+					{result && <p className="result">{result}</p>}
+					{error && <p className="result error">⚠️ {error}</p>}
       </div>
     </main>
   );
